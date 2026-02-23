@@ -7,6 +7,18 @@ docker compose up -d --build
 bash scripts/elk-init.sh
 ```
 
+## URLs
+
+- API: http://localhost:8081
+- API health: http://localhost:8081/healthz
+- Metrics endpoint: http://localhost:8081/metrics
+- Grafana: http://localhost:3000 (admin/admin)
+- Prometheus: http://localhost:9090
+- Kibana: http://localhost:5601
+- Elasticsearch: http://localhost:9200
+- Adminer: http://localhost:8080
+- Redis Commander: http://localhost:8082
+
 ## Smoke
 
 ```bash
