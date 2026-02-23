@@ -1,0 +1,14 @@
+test_run_id=ramp-20260223-071218
+mode=tasks_db
+stage start: rate=50 rps duration=60s
+stage done: target_rps=50 achieved_rps=1000.00 error_rate=96.67% p50=0.0009s p95=0.0028s p99=0.0052s max=0.0087s
+stage start: rate=100 rps duration=60s
+stage done: target_rps=100 achieved_rps=857.14 error_rate=100.00% p50=0.0010s p95=0.0045s p99=0.0072s max=0.0319s
+stage start: rate=200 rps duration=60s
+stage done: target_rps=200 achieved_rps=461.54 error_rate=100.00% p50=0.1089s p95=0.3419s p99=0.4295s max=0.4970s
+stage start: rate=400 rps duration=60s
+stage done: target_rps=400 achieved_rps=533.33 error_rate=99.58% p50=0.0042s p95=0.4205s p99=0.4730s max=1.7077s
+stage start: rate=800 rps duration=60s
+stage done: target_rps=800 achieved_rps=448.60 error_rate=99.58% p50=0.2353s p95=0.4511s p99=0.5484s max=1.2586s
+raw_results=docs/load_reports/ramp-20260223-071218.raw.log
+summary=docs/load_reports/ramp-20260223-071218.summary.txt

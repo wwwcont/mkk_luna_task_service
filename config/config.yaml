@@ -1,0 +1,27 @@
+server:
+  port: "8080"
+
+db:
+  host: "mysql"
+  port: "3306"
+  user: "root"
+  password: "root"
+  name: "task_service"
+  max_open_conns: 25
+  max_idle_conns: 25
+  conn_max_lifetime: "5m"
+  ping_timeout: "60s"
+
+redis:
+  addr: "redis:6379"
+
+jwt:
+  secret: "super-secret-key"
+  ttl: "24h"
+
+rate_limit:
+  limit: 100
+  window: "1m"
+
+observability:
+  log_level: "info"

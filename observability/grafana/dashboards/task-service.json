@@ -1,0 +1,126 @@
+{
+  "id": null,
+  "title": "Task Service (clean)",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Overall RPS + top endpoints",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{route!~\"/metrics|/healthz|/debug.*\"}[$__rate_interval]))",
+          "legendFormat": "total rps"
+        },
+        {
+          "expr": "topk(5, sum by (route, method) (rate(http_requests_total{route!~\"/metrics|/healthz|/debug.*\"}[$__rate_interval])))",
+          "legendFormat": "{{method}} {{route}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Error rate (%) + top 5xx endpoints",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "100 * sum(rate(http_requests_by_class_total{class=\"5xx\",route!~\"/metrics|/healthz|/debug.*\"}[$__rate_interval])) / clamp_min(sum(rate(http_requests_by_class_total{route!~\"/metrics|/healthz|/debug.*\"}[$__rate_interval])), 1)",
+          "legendFormat": "error rate %"
+        },
+        {
+          "expr": "topk(5, sum by (route, method) (rate(http_requests_by_class_total{class=\"5xx\",route!~\"/metrics|/healthz|/debug.*\"}[$__rate_interval])))",
+          "legendFormat": "5xx {{method}} {{route}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Latency p95 fast + slow endpoints",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|/healthz|/debug.*\"}[30s])))",
+          "legendFormat": "overall p95"
+        },
+        {
+          "expr": "topk(5, histogram_quantile(0.95, sum by (le, route, method) (rate(http_request_duration_seconds_bucket{route!~\"/metrics|/healthz|/debug.*\"}[30s]))))",
+          "legendFormat": "p95 {{method}} {{route}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "DB latency p95 + DB QPS",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "topk(5, histogram_quantile(0.95, sum by (le, operation) (rate(db_query_duration_seconds_bucket[30s]))))",
+          "legendFormat": "db p95 {{operation}}"
+        },
+        {
+          "expr": "topk(5, sum(rate(db_queries_total[30s])) by (operation))",
+          "legendFormat": "db qps {{operation}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "Redis hit ratio + ops",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "rate(redis_ops_total{op=\"get_list_cache\",result=\"ok\"}[30s]) / clamp_min(rate(redis_ops_total{op=\"get_list_cache\",result=~\"ok|miss\"}[30s]), 0.000001)",
+          "legendFormat": "list cache hit ratio"
+        },
+        {
+          "expr": "topk(5, sum(rate(redis_ops_total{op=~\"get_list_cache|set_list_cache|get_version|incr_version\"}[30s])) by (op, result))",
+          "legendFormat": "{{op}} {{result}}"
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "title": "In-flight requests",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "http_in_flight_requests",
+          "legendFormat": "in_flight"
+        }
+      ]
+    }
+  ]
+}

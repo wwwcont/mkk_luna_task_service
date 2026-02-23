@@ -1,0 +1,95 @@
+# Read Docker logs from daemon socket.
+[sources.docker_all]
+type = "docker_logs"
+auto_partial_merge = true
+
+# Keep only app container logs across different compose naming schemes.
+# We use remap + abort for readability and full VRL control.
+[transforms.only_app]
+type = "remap"
+inputs = ["docker_all"]
+drop_on_abort = true
+source = '''
+if !exists(.container_name) {
+  abort
+}
+
+cn = to_string!(.container_name)
+
+is_app = false
+if cn == "task_app" {
+  is_app = true
+}
+if contains(cn, "task_app") {
+  is_app = true
+}
+if ends_with(cn, "_app_1") {
+  is_app = true
+}
+
+if !is_app {
+  abort
+}
+'''
+
+# Normalize payload, parse JSON app logs and preserve required fields for Kibana.
+[transforms.normalize]
+type = "remap"
+inputs = ["only_app"]
+source = '''
+raw_msg = ""
+if exists(.message) {
+  raw_msg = to_string(.message) ?? ""
+}
+
+structured = parse_json(raw_msg) ?? null
+if structured != null && is_object(structured) {
+  . = merge!(., structured)
+  del(.message)
+} else {
+  .msg = raw_msg
+}
+
+if !exists(.msg) && raw_msg != "" {
+  .msg = raw_msg
+}
+if !exists(.level) {
+  .level = "info"
+}
+if exists(.route) {
+  .route = to_string!(.route)
+}
+if exists(.method) {
+  .method = to_string!(.method)
+}
+if exists(.status) {
+  .status = to_int(.status) ?? 0
+}
+if exists(.duration_ms) {
+  .duration_ms = to_int(.duration_ms) ?? 0
+}
+if exists(.request_id) {
+  .request_id = to_string!(.request_id)
+}
+
+.container_name = to_string!(.container_name)
+.source = "docker_logs"
+
+# Drop docker labels to avoid ES mapping conflicts with dotted keys.
+del(.label)
+del(.labels)
+'''
+
+[sinks.elasticsearch]
+type = "elasticsearch"
+inputs = ["normalize"]
+endpoints = ["http://elasticsearch:9200"]
+mode = "bulk"
+bulk.index = "logs-task-service-%Y-%m-%d"
+
+# Debug sink for quick diagnostics (`docker compose logs vector`).
+[sinks.vector_debug]
+type = "console"
+inputs = ["normalize"]
+encoding.codec = "json"
+target = "stdout"
